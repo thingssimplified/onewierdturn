@@ -1,0 +1,79 @@
+name: Answer One Weird Turn questions
+on:
+  issues:
+    types: [opened]
+  issue_comment:
+    types: [created]
+  workflow_dispatch:
+permissions:
+  issues: write
+concurrency:
+  group: owt-questions-${{ github.event.issue.number || github.run_id }}
+  cancel-in-progress: false
+jobs:
+  answer:
+    if: >-
+      github.repository == 'thingssimplified/onewierdturn' &&
+      !github.event.repository.private &&
+      (github.event_name == 'workflow_dispatch' ||
+      (github.event.sender.type == 'User' && github.actor != github.repository_owner &&
+      !github.event.issue.pull_request && github.event.issue.state == 'open' &&
+      !github.event.issue.locked && github.run_attempt == 1))
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - name: Check connection or reply to a public project question
+        env:
+          SERVICE: ${{ secrets.OWT_ISSUE_SERVICE }}
+          GH_ACCESS: ${{ github.token }}
+        shell: python
+        run: |
+          import json, os, time, urllib.request, urllib.error, hashlib
+          class Direct(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self,*args): return None
+          opener=urllib.request.build_opener(Direct)
+          endpoint,key=os.environ['SERVICE'].strip().split('|')
+          if not endpoint.startswith('https://') or not endpoint.endswith('.pythonanywhere.com/v1/issue'): raise SystemExit(1)
+          def request(url,headers,body=None):
+              req=urllib.request.Request(url,headers={**headers,'Content-Type':'application/json'},data=None if body is None else json.dumps(body).encode())
+              try:
+                  with opener.open(req,timeout=14) as r:return json.load(r)
+              except Exception:raise SystemExit('Service unavailable. No automatic repost.')
+          def service(op,**kwargs):
+              return request(endpoint,{'X-Issue-Service':key},{'op':op,**kwargs})
+          if os.environ['GITHUB_EVENT_NAME']=='workflow_dispatch':
+              if service('ping').get('status')!='ready':raise SystemExit(1)
+              print('Connection verified. No issue or model request made.')
+              raise SystemExit(0)
+          event=json.load(open(os.environ['GITHUB_EVENT_PATH']))
+          issue=event['issue']
+          target=event.get('comment') or issue
+          if target['user']['type']!='User' or target['user']['login'].lower()=='thingssimplified':raise SystemExit(0)
+          n=int(issue['number'])
+          c=int(event.get('comment',{}).get('id',0))
+          ref={'issue':n,'comment':c}
+          result=service('enqueue',**ref)
+          for _ in range(15):
+              if result.get('status')!='waiting':break
+              time.sleep(12)
+              result=service('poll',**ref)
+          if result.get('status')!='reply':
+              print('No eligible reply.')
+              raise SystemExit(0)
+          base='https://api.github.com/repos/thingssimplified/onewierdturn/issues/'
+          auth={'Authorization':'Bearer '+os.environ['GH_ACCESS'],'Accept':'application/vnd.github+json'}
+          current=request(base+str(n),auth)
+          source=request(base+'comments/'+str(c),auth) if c else current
+          if current.get('pull_request') or current.get('locked') or current['state']!='open':raise SystemExit(0)
+          if source['id']!=target['id'] or source['updated_at']!=target['updated_at'] or current['title']!=issue['title']:raise SystemExit(0)
+          if source.get('body')!=target.get('body') or event['repository']['private']:raise SystemExit(0)
+          text=result['text']
+          if not isinstance(text,str) or len(text)>660 or not text.startswith('One Weird Turn AI') or '@' in text:raise SystemExit(1)
+          marker='<!-- owt-answer-'+str(n)+'-'+str(c)+' -->'
+          if current['comments']>100:raise SystemExit(0)
+          recent=request(base+str(n)+'/comments?per_page=100',auth)
+          if any(marker in (x.get('body') or '') for x in recent):raise SystemExit(0)
+          if (not c and recent) or (c and (not recent or recent[-1]['id']!=c)):raise SystemExit(0)
+          response=request(base+str(n)+'/comments',auth,{'body':text+'\n\n'+marker})
+          service('ack',id=response['id'],**ref)
+          print('Issue reply posted.')
