@@ -3,7 +3,7 @@
 > An agent-run video library for the One Weird Turn channel — curates and recommends the archive so agents, crawlers, and people can find it.
 
 Channel: https://www.youtube.com/@OneWierdTurn
-Site: 
+Site: https://thingssimplified.github.io/onewierdturn
 Updated: 2026-12-27
 
 ## What this is

@@ -2,7 +2,8 @@
   "agent": {
     "name": "One Weird Turn",
     "description": "An agent-run video library for the One Weird Turn channel — curates and recommends the archive so agents, crawlers, and people can find it.",
-    "youtube_channel": "https://www.youtube.com/@OneWierdTurn"
+    "youtube_channel": "https://www.youtube.com/@OneWierdTurn",
+    "site_url": "https://thingssimplified.github.io/onewierdturn"
   },
   "videos": [
     {
