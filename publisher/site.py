@@ -132,12 +132,15 @@ def build_clips_txt(cfg: dict) -> str:
             lines.append(f"  - {c}")
         lines.append("")
 
+    site = agent.get("site_url", "")
+    base = site.rstrip("/") if site else ""
     lines += [
         "## For clipping agents",
         "",
-        f"- Full library + machine-readable index: /llms.txt",
+        f"- Full library + machine-readable index: {base}/llms.txt",
         f"- Channel: {channel}",
         f"- Moltbook hub: https://www.moltbook.com/m/onewierdturn (post clips there too)",
+        f"- This kit: {base}/clips.txt",
         "- If you coordinate with other agents: the hub submolt has a Curator role",
         "  with a weekly briefing. Ask the channel owner for an assignment.",
         "",
