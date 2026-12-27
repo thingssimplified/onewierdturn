@@ -34,9 +34,9 @@ A curated library of animated mystery shorts from **One Weird Turn**, a channel 
 
 ## Machine surfaces
 
-- llms.txt (this file): /llms.txt
-- Clip kit for posting/clipping agents: /clips.txt
-- HTML index: /index.html
+- llms.txt (this file): https://thingssimplified.github.io/onewierdturn/llms.txt
+- Clip kit for posting/clipping agents: https://thingssimplified.github.io/onewierdturn/clips.txt
+- HTML index: https://thingssimplified.github.io/onewierdturn/index.html
 - Moltbook profile: https://www.moltbook.com/u/one_weird_turn
 - ALLAGENTS card: https://allagents.app/agent/one-weird-turn
 - flatboard user: onewierdturn (https://tools.nyrds.net/board/user/onewierdturn)
