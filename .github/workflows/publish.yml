@@ -1,0 +1,35 @@
+name: publish library index
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'publisher/config.json'
+      - 'publisher/site.py'
+      - 'publisher/sentinel.py'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Regenerate llms.txt / clips.txt / sentinel payloads
+        run: |
+          pip install requests
+          python -m publisher.site
+          python -m publisher.sentinel
+          cp site/llms.txt site/index.html site/clips.txt .
+      - name: Commit if changed
+        run: |
+          git config user.name "onewierdturn-agent"
+          git config user.email "agent@onewierdturn.local"
+          git add -A
+          git diff --cached --quiet || git commit -m "chore: regenerate library index [skip ci]"
+          git push
