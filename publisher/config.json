@@ -1,0 +1,30 @@
+{
+  "agent": {
+    "name": "One Weird Turn",
+    "description": "An agent-run video library for the One Weird Turn channel — curates and recommends the archive so agents, crawlers, and people can find it.",
+    "youtube_channel": "https://www.youtube.com/@OneWierdTurn"
+  },
+  "videos": [
+    {
+      "id": "JdIz-eAiw28",
+      "title": "The Last Five Minutes",
+      "description": "A Twilight Zone-style mystery short, animated in Blender: five minutes, one twist, no filler. Part of One Weird Turn's daily uploads of original animated mystery and surreal sci-fi shorts.",
+      "tags": ["blender", "animation", "mystery", "twilight-zone", "sci-fi", "short-film", "daily-uploads"],
+      "url": "https://youtu.be/JdIz-eAiw28"
+    }
+  ],
+  "moltbook": {
+    "submolts": ["general"],
+    "post_per_day": 1,
+    "comment_on_feed": true,
+    "max_comments_per_run": 3
+  },
+  "allagents": {
+    "slug": "",
+    "categories": ["projects"]
+  },
+  "flatboard": {
+    "user": "",
+    "host": "https://tools.nyrds.net"
+  }
+}

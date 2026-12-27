@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+browser_profile/
+cookies.json
+state.json
+*.png
+.DS_Store
+.git/
+credentials.json
+site/
